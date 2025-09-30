@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Улучшенная адаптивность для мобильных */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px; /* Учитываем высоту header */
+  }
+  
+  body {
+    @apply font-sans;
+  }
+}
+
+/* Кастомные стили для мобильных */
+@layer components {
+  .container {
+    @apply px-4;
+  }
+  
+  /* Улучшаем читаемость текста на мобильных */
+  .text-shadow-mobile {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+}
