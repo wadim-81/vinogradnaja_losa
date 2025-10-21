@@ -1,162 +1,93 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState } from "react";
 import { Menu, Close } from "@mui/icons-material";
 
-const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
-  const [isScrolled, setIsScrolled] = useState(false);
+interface HeaderProps {
+  onTitleClick?: () => void;
+  onProductClick?: () => void;
+}
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
+const Header: React.FC<HeaderProps> = ({ onTitleClick, onProductClick }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      element.scrollIntoView({ behavior: "smooth" });
     }
-    setIsMenuOpen(false);
+    setMenuOpen(false);
   };
 
-  // Определяем активную секцию при скролле
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = ["home", "about", "process", "contact"];
-      const scrollY = window.scrollY;
-
-      // Эффект прозрачности при скролле
-      setIsScrolled(scrollY > 100);
-
-      // Определяем активную секцию
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const offsetTop = element.offsetTop - 100;
-          const offsetBottom = offsetTop + element.offsetHeight;
-
-          if (scrollY >= offsetTop && scrollY < offsetBottom) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const navItems = [
-    { id: "home", label: "Главная" },
-    { id: "about", label: "О напитке" },
-    { id: "process", label: "Процесс" },
-    { id: "contact", label: "Контакты" },
-  ];
-
-  const mobileMenuVariants = {
-    closed: {
-      opacity: 0,
-      height: 0,
-      transition: {
-        duration: 0.3,
-      },
-    },
-    open: {
-      opacity: 1,
-      height: "auto",
-      transition: {
-        duration: 0.3,
-      },
-    },
+  const handleProductClick = () => {
+    if (onProductClick) {
+      onProductClick();
+    }
+    setMenuOpen(false);
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled 
-          ? "bg-white/95 backdrop-blur-sm shadow-lg" 
-          : "bg-white/80 backdrop-blur-sm"
-      }`}
-    >
-      <div className="container mx-auto px-4">
-        {/* Основная панель навигации */}
-        <nav className="flex justify-between items-center py-4">
-          {/* Логотип */}
-          <motion.div
-            className="text-xl font-bold text-primary"
-            whileHover={{ scale: 1.05 }}
-          >
-            Дачная Лоза 
-          </motion.div>
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md shadow-md">
+      <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+        <div
+          className="text-lg sm:text-xl font-bold text-purple-800 cursor-pointer"
+          onClick={onTitleClick}
+        >
+          🍇 Дачная Лоза 🍇
+        </div>
 
-          {/* Десктопное меню */}
-          <div className="hidden md:flex gap-6 lg:gap-8">
-            {navItems.map((item) => (
-              <motion.button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`px-3 py-2 rounded-lg font-medium transition-colors relative ${
-                  activeSection === item.id
-                    ? "text-primary font-semibold"
-                    : "text-gray-700 hover:text-primary"
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {item.label}
-                {activeSection === item.id && (
-                  <motion.div
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                    layoutId="activeIndicator"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-              </motion.button>
-            ))}
-          </div>
-
-          {/* Кнопка бургер-меню для мобильных */}
-          <motion.button
-            className="md:hidden p-2 text-gray-700 hover:text-primary transition-colors"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+        {/* Десктоп меню */}
+        <nav className="hidden md:flex space-x-6 text-gray-700 font-medium">
+          <button
+            onClick={() => scrollToSection("about")}
+            className="hover:text-purple-700 transition"
           >
-            {isMenuOpen ? <Close /> : <Menu />}
-          </motion.button>
+            О напитке 
+          </button>
+          <button
+            onClick={handleProductClick}
+            className="hover:text-purple-700 transition"
+          >
+            Продукция
+          </button>
+          <button
+            onClick={() => scrollToSection("contact")}
+            className="hover:text-purple-700 transition"
+          >
+            Контакты
+          </button>
         </nav>
 
-        {/* Мобильное меню */}
-        <AnimatePresence>
-          {isMenuOpen && (
-            <motion.div
-              className="md:hidden bg-white/95 backdrop-blur-sm border-t border-gray-200"
-              initial="closed"
-              animate="open"
-              exit="closed"
-              variants={mobileMenuVariants}
-            >
-              <div className="py-4 space-y-3">
-                {navItems.map((item) => (
-                  <motion.button
-                    key={item.id}
-                    onClick={() => scrollToSection(item.id)}
-                    className={`block w-full text-left px-4 py-3 rounded-lg font-medium transition-colors ${
-                      activeSection === item.id
-                        ? "bg-primary/10 text-primary font-semibold border-l-4 border-primary"
-                        : "text-gray-700 hover:bg-gray-100"
-                    }`}
-                    whileHover={{ x: 5 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    {item.label}
-                  </motion.button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Бургер меню */}
+        <button
+          className="md:hidden text-purple-800"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <Close fontSize="large" /> : <Menu fontSize="large" />}
+        </button>
       </div>
+
+      {/* Мобильное меню */}
+      {menuOpen && (
+        <div className="md:hidden bg-white/95 backdrop-blur-lg shadow-lg px-4 py-6 flex flex-col space-y-4 text-center">
+          <button
+            onClick={() => scrollToSection("about")}
+            className="text-lg text-green-800 hover:text-purple-700"
+          >
+            О напитке
+          </button>
+          <button
+            onClick={handleProductClick}
+            className="text-lg text-green-800 hover:text-purple-700"
+          >
+            Продукция
+          </button>
+          <button
+            onClick={() => scrollToSection("contact")}
+            className="text-lg text-green-800 hover:text-purple-700"
+          >
+            Контакты
+          </button>
+        </div>
+      )}
     </header>
   );
 };

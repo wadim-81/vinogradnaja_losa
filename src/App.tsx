@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import { PlayArrow, Close } from "@mui/icons-material";
+import { PlayArrow, Close, ZoomIn } from "@mui/icons-material";
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 50 },
@@ -27,6 +27,8 @@ const useScroll = () => {
 export default function App() {
   const [showVideo, setShowVideo] = useState(false);
   const [showPurchaseMessage, setShowPurchaseMessage] = useState(false);
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [showProductModal, setShowProductModal] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const scrollToSection = useScroll();
@@ -60,9 +62,30 @@ export default function App() {
     }
   };
 
+  const handleOpenImage = () => {
+    setShowImageModal(true);
+  };
+
+  const handleCloseImage = () => {
+    setShowImageModal(false);
+  };
+
+  const handleOpenProduct = () => {
+    setShowProductModal(true);
+
+    // Через 3 секунды автоматически закрываем модалку с изображением и открываем видео
+    setTimeout(() => {
+      setShowProductModal(false);
+      setShowVideo(true);
+    }, 2000);
+  };
+
+  const handleCloseProduct = () => {
+    setShowProductModal(false);
+  };
+
   const handlePurchaseClick = () => {
     setShowPurchaseMessage(true);
-    // Автоматически скрыть сообщение через 5 секунд
     setTimeout(() => {
       setShowPurchaseMessage(false);
     }, 5000);
@@ -72,30 +95,39 @@ export default function App() {
     <div className="font-sans">
       {/* Фоновое изображение для всей страницы */}
       <div
-        className="fixed inset-0 -z-10 bg-contain bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/background.jpg')" }}
+        className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: "url('/bochka.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
       >
         <div className="absolute inset-0 bg-black/40"></div>
       </div>
 
-      <Header />
+      <Header
+        onTitleClick={handleOpenImage}
+        onProductClick={handleOpenProduct}
+      />
 
       {/* Главная секция */}
       <section
         id="home"
         className="h-screen flex flex-col justify-center items-center text-center px-4 relative z-10 pt-16 md:pt-0"
-         >
-        <div 
-    className="absolute inset-0 -z-10 bg-contain bg-center bg-no-repeat"
-    style={{ backgroundImage: "url('/background.jpg')" }}
-  >
-    {/* Затемняющий слой для лучшей читаемости текста */}
-    <div className="absolute inset-0 bg-black/40"></div>
-  </div>
+      >
+        <div
+          className="absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: "url('/vinograd.png')",
+            backgroundSize: "contain",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        >
+          <div className="absolute inset-0 bg-black/40"></div>
+        </div>
 
-
-
-      
         <motion.h1
           className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 md:mb-6 drop-shadow-lg px-2"
           initial={{ opacity: 0, scale: 0.8 }}
@@ -117,9 +149,8 @@ export default function App() {
           винограда.
         </motion.p>
 
-        {/* Кнопка перехода к процессу */}
         <motion.button
-   className="absolute bottom-4 md:bottom-6 px-6 py-3 bg-accent text-white rounded-lg font-medium text-sm md:text-base"
+          className="absolute bottom-4 md:bottom-6 px-6 py-3 bg-accent text-white rounded-lg font-medium text-sm md:text-base"
           onClick={() => scrollToSection("process")}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -132,46 +163,53 @@ export default function App() {
         </motion.button>
       </section>
 
-      {/* Секция "О напитке" */}
-      <motion.section
-        id="about"
-        className="min-h-screen flex flex-col justify-center items-center bg-white/90 backdrop-blur-sm px-4 py-16 relative z-10 pt-20 md:pt-0"
-        variants={sectionVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.8 }}
-      >
-        <motion.h2
-          className="text-2xl md:text-3xl font-bold text-primary mb-4 md:mb-6 text-center"
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8 }}
-        >
-          О напитке
-        </motion.h2>
-        <motion.img
-          src="/chachas.png"
-          alt="Домашняя чача"
-          className="rounded-2xl shadow-lg w-64 md:w-80 lg:w-96 mb-6 md:mb-8"
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8 }}
-        />
-        <motion.p
-          className="text-base md:text-lg max-w-2xl text-blue-400 mb-6 md:mb-8 drop-shadow-md font-medium px-4 leading-relaxed"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          Прозрачный и мягкий напиток с лёгким фруктовым послевкусием. Каждая
-          капля — это вкус лета, забот и любви к земле. Сделано вручную из
-          местного урожая.
-        </motion.p>
-      </motion.section>
+ {/* Секция "О напитке" */}
+<motion.section
+  id="about"
+  className="min-h-screen flex flex-col justify-center items-center bg-gray-900/95 backdrop-blur-sm px-4 py-16 relative z-10 pt-20 md:pt-0"
+  variants={sectionVariants}
+  initial="hidden"
+  whileInView="visible"
+  viewport={{ once: true, amount: 0.3 }}
+  transition={{ duration: 0.8 }}
+>
+  <motion.h2
+    className="text-2xl md:text-3xl font-bold text-white mb-4 md:mb-6 text-center"
+    initial={{ opacity: 0, scale: 0.8 }}
+    whileInView={{ opacity: 1, scale: 1 }}
+    viewport={{ once: true, amount: 0.3 }}
+    transition={{ duration: 0.8 }}
+  >
+    О напитке
+  </motion.h2>
+  
+  {/* Контейнер для изображения с кнопкой */}
+  <div className="relative">
+    <motion.img
+      src="/background.jpg"
+      alt="Домашняя чача"
+      className="rounded-2xl shadow-lg w-64 md:w-80 lg:w-96 mb-6 md:mb-8"
+      initial={{ opacity: 0, scale: 0.9 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.8 }}
+    />
+    {/* Кнопка увеличения поверх изображения */}
+  
+  </div>
+
+  <motion.p
+    className="text-base md:text-lg max-w-2xl text-gray-200 mb-6 md:mb-8 drop-shadow-md font-medium px-4 leading-relaxed"
+    initial={{ opacity: 0, y: 20 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.3 }}
+    transition={{ duration: 0.8, delay: 0.2 }}
+  >
+    Прозрачный и мягкий напиток с лёгким фруктовым послевкусием. Каждая
+    капля — это вкус лета, забот и любви к земле. Сделано вручную из
+    местного урожая.
+  </motion.p>
+</motion.section>
 
       {/* Секция "Процесс" с кнопкой видео */}
       <motion.section
@@ -200,8 +238,7 @@ export default function App() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.8, delay: 0.2 }}
         >
-          Посмотрите, как мы создаем наш уникальный напиток от сбора винограда
-          до розлива.
+          Посмотрите, как мы создаем наш уникальный напиток.
         </motion.p>
 
         <motion.button
@@ -219,81 +256,158 @@ export default function App() {
         </motion.button>
       </motion.section>
 
-      {/* Секция "Контакты" */}
-      <motion.section
-        id="contact"
-        className="min-h-screen flex flex-col justify-center items-center bg-white/90 backdrop-blur-sm px-4 py-16 relative z-10 pt-20 md:pt-0"
-        variants={sectionVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.8 }}
-      >
-        <motion.h2
-          className="text-2xl md:text-3xl font-bold text-primary mb-4 md:mb-6 text-center"
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8 }}
-        >
-          Контакты
-        </motion.h2>
-        <motion.p
-          className="text-gray-700 mb-4 md:mb-6 text-center text-sm md:text-base leading-relaxed"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <p className="text-primary font-semibold drop-shadow-sm">
-            📍 Адрес: Dinslaken Виноградный переулок
-          </p>
-        </motion.p>
+{/* Секция "Контакты" */}
+<motion.section
+  id="contact"
+  className="min-h-screen flex flex-col justify-center items-center relative z-10 pt-20 md:pt-0"
+  variants={sectionVariants}
+  initial="hidden"
+  whileInView="visible"
+  viewport={{ once: true, amount: 0.3 }}
+  transition={{ duration: 0.8 }}
+>
+  {/* Фоновое изображение для секции контактов - без размытия */}
+  <div
+    className="absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+    style={{
+      backgroundImage: "url('/pereulok.png')",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+    }}
+  >
+    {/* Убрал затемняющий слой для чистого отображения изображения */}
+  </div>
 
-        <motion.button
-          className="px-6 py-2 md:py-3 bg-accent text-white rounded-lg font-medium text-sm md:text-base"
-          onClick={handlePurchaseClick}
-          whileHover={{ scale: 1.1, backgroundColor: "#007fbf" }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 300 }}
-        >
-          Купить
-        </motion.button>
-      </motion.section>
+  {/* Контейнер с большим отступом сверху для сдвига контента вниз */}
+  <div className="mt-32 md:mt-40 flex flex-col items-center">
+    <motion.h2
+      className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 text-center drop-shadow-lg"
+      initial={{ opacity: 0, scale: 0.8 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.8 }}
+    >
+      Контакты
+    </motion.h2>
+
+    <div className="mb-6 md:mb-8 text-center text-sm md:text-base leading-relaxed bg-black/10 p-4 rounded-lg">
+      <p className="font-semibold drop-shadow-lg text-lg text-white">
+        📍 Адрес: Dinslaken Виноградный переулок
+      </p>
+    </div>
+
+    <motion.button
+      className="px-6 py-2 md:py-3 bg-accent text-white rounded-lg font-medium text-sm md:text-base hover:bg-primary transition-colors shadow-lg"
+      onClick={handlePurchaseClick}
+      whileHover={{ scale: 1.1, backgroundColor: "#007fbf" }}
+      whileTap={{ scale: 0.95 }}
+      transition={{ type: "spring", stiffness: 300 }}
+    >
+      Купить
+    </motion.button>
+  </div>
+</motion.section>
 
       <Footer />
 
       {/* Модальное окно с видео */}
-      {showVideo && (
-        <motion.div
-          className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-2 md:p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div className="relative max-w-4xl w-full mx-2 md:mx-0">
-            {/* Кнопка закрытия */}
-            <button
-              onClick={handleCloseVideo}
-              className="absolute -top-10 md:-top-12 right-0 text-white hover:text-accent transition-colors bg-black/50 rounded-full p-1"
-            >
-              <Close fontSize={isMobile ? "medium" : "large"} />
-            </button>
+      <AnimatePresence>
+        {showVideo && (
+          <motion.div
+            className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-2 md:p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <div className="relative max-w-4xl w-full mx-2 md:mx-0">
+              <button
+                onClick={handleCloseVideo}
+                className="absolute -top-10 md:-top-12 right-0 text-white hover:text-accent transition-colors bg-black/50 rounded-full p-1"
+              >
+                <Close fontSize={isMobile ? "medium" : "large"} />
+              </button>
 
-            {/* Видеоплеер */}
-            <video
-              ref={videoRef}
-              controls
-              autoPlay
-              className="w-full rounded-lg shadow-2xl"
-              onEnded={handleCloseVideo}
-            >
-              <source src="/video_cartoon.mp4" type="video/mp4" />
-              Ваш браузер не поддерживает видео.
-            </video>
-          </div>
-        </motion.div>
-      )}
+              <video
+                ref={videoRef}
+                controls
+                autoPlay
+                muted
+                playsInline
+                className="w-full rounded-lg shadow-2xl"
+                onEnded={handleCloseVideo}
+              >
+                <source src="/video_cartoon.mp4" type="video/mp4" />
+                Ваш браузер не поддерживает видео.
+              </video>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Модальное окно с изображением чачи */}
+      <AnimatePresence>
+        {showImageModal && (
+          <motion.div
+            className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-2 md:p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={handleCloseImage}
+          >
+            <div className="relative max-w-4xl w-full mx-2 md:mx-0">
+              <button
+                onClick={handleCloseImage}
+                className="absolute -top-10 md:-top-12 right-0 text-white hover:text-accent transition-colors bg-black/50 rounded-full p-1 z-10"
+              >
+                <Close fontSize={isMobile ? "medium" : "large"} />
+              </button>
+
+              <motion.img
+                src="/tristopki.png"
+                alt="Домашняя чача - увеличенное изображение"
+                className="w-full h-auto rounded-lg shadow-2xl max-h-[90vh] object-contain cursor-pointer"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3 }}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Модальное окно для продукции */}
+      <AnimatePresence>
+        {showProductModal && (
+          <motion.div
+            className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-2 md:p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={handleCloseProduct}
+          >
+            <div className="relative max-w-4xl w-full mx-2 md:mx-0">
+              <button
+                onClick={handleCloseProduct}
+                className="absolute -top-10 md:-top-12 right-0 text-white hover:text-accent transition-colors bg-black/50 rounded-full p-1 z-10"
+              >
+                <Close fontSize={isMobile ? "medium" : "large"} />
+              </button>
+
+              <motion.img
+                src="/oktober_image.png"
+                alt="Продукция Дачная Лоза"
+                className="w-full h-auto rounded-lg shadow-2xl max-h-[90vh] object-contain cursor-pointer"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3 }}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Сообщение о невозможности покупки */}
       <AnimatePresence>
